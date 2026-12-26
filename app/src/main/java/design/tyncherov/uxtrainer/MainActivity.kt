@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import design.tyncherov.uxtrainer.ui.components.StretchyMoltiContainer
 import design.tyncherov.uxtrainer.ui.screens.*
 import design.tyncherov.uxtrainer.ui.state.AppViewModel
 import design.tyncherov.uxtrainer.ui.state.MainTab
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         val data = intent?.data ?: return
-        if (data.scheme == "uxtrainer" && data.host == "link") {
+        if ((data.scheme == "molti" || data.scheme == "uxtrainer") && data.host == "link") {
             data.getQueryParameter("code")?.let { vm.handleDeepLinkCode(it) }
         }
     }
@@ -128,18 +129,23 @@ private fun UXTrainerRoot(vm: AppViewModel) {
                     }
                 },
             ) { padding ->
-                Crossfade(
-                    targetState = ui.selectedTab,
+                StretchyMoltiContainer(
+                    lang = ui.lang,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding),
-                    label = "main-tab",
-                ) { tab ->
-                    when (tab) {
-                        MainTab.PROGRESS -> HomeTabScreen(ui = ui, vm = vm)
-                        MainTab.TOPICS -> TopicsTabScreen(ui = ui, vm = vm)
-                        MainTab.HANDBOOK -> HandbookTabScreen(ui = ui, vm = vm)
-                        MainTab.SEARCH -> SearchTabScreen(ui = ui, vm = vm)
+                ) {
+                    Crossfade(
+                        targetState = ui.selectedTab,
+                        modifier = Modifier.fillMaxSize(),
+                        label = "main-tab",
+                    ) { tab ->
+                        when (tab) {
+                            MainTab.PROGRESS -> HomeTabScreen(ui = ui, vm = vm)
+                            MainTab.TOPICS -> TopicsTabScreen(ui = ui, vm = vm)
+                            MainTab.HANDBOOK -> HandbookTabScreen(ui = ui, vm = vm)
+                            MainTab.SEARCH -> SearchTabScreen(ui = ui, vm = vm)
+                        }
                     }
                 }
             }

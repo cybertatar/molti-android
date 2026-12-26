@@ -49,9 +49,9 @@ object ShareCardGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
 
-        canvas.drawText(if (lang == "en") "UX Trainer for Android" else "UX-тренажёр для Android", 84f, 128f, tagPaint)
+        canvas.drawText(if (lang == "en") "Molti for Android" else "Molti для Android", 84f, 128f, tagPaint)
         canvas.drawText(name.take(22), 84f, 232f, titlePaint)
-        canvas.drawText("@uxuitrainer_bot", 84f, 290f, subPaint)
+        canvas.drawText("@moltiapp_bot", 84f, 290f, subPaint)
 
         val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1E2438") }
         val valPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -85,14 +85,14 @@ object ShareCardGenerator {
             canvas.drawText(l, x + 36f, y + 172f, labelPaint)
         }
 
-        canvas.drawText("t.me/uxuitrainer_bot", 84f, h - 96f, tagPaint)
+        canvas.drawText("t.me/moltiapp_bot", 84f, h - 96f, tagPaint)
 
         shareBitmap(
             context = context,
             bitmap = bmp,
-            fileName = "ux_trainer_profile.png",
-            text = if (lang == "en") "My UX Trainer profile: $streakDays day streak, $awardsUnlocked/$awardsTotal awards"
-            else "Мой профиль в UX-тренажёре: стрик $streakDays дн., наград $awardsUnlocked/$awardsTotal",
+            fileName = "molti_profile.png",
+            text = if (lang == "en") "My Molti profile: $streakDays day streak, $awardsUnlocked/$awardsTotal awards"
+            else "Мой профиль в Molti: стрик $streakDays дн., наград $awardsUnlocked/$awardsTotal",
         )
     }
 
@@ -123,7 +123,7 @@ object ShareCardGenerator {
             textSize = 32f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        canvas.drawText("UX-тренажёр", 84f, 140f, tagPaint)
+        canvas.drawText("Molti", 84f, 140f, tagPaint)
 
         val bigPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -147,14 +147,14 @@ object ShareCardGenerator {
             textAlign = Paint.Align.CENTER
         }
         canvas.drawText("${title.take(32)} ($correct/$total)", w / 2f, 648f, titlePaint)
-        canvas.drawText("t.me/uxuitrainer_bot", 84f, h - 96f, tagPaint)
+        canvas.drawText("t.me/moltiapp_bot", 84f, h - 96f, tagPaint)
 
         shareBitmap(
             context = context,
             bitmap = bmp,
-            fileName = "ux_trainer_result.png",
-            text = if (lang == "en") "UX Trainer: $pct% ($correct/$total) in $title"
-            else "UX-тренажёр: $pct% ($correct/$total) по теме «$title»",
+            fileName = "molti_result.png",
+            text = if (lang == "en") "Molti: $pct% ($correct/$total) in $title"
+            else "Molti: $pct% ($correct/$total) по теме «$title»",
         )
     }
 

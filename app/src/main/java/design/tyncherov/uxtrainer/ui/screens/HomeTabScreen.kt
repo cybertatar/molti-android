@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import design.tyncherov.uxtrainer.core.model.ProfessionId
 import design.tyncherov.uxtrainer.ui.components.KeglAvatarBadge
 import design.tyncherov.uxtrainer.ui.state.AppUiState
 import design.tyncherov.uxtrainer.ui.state.AppViewModel
@@ -32,6 +33,9 @@ fun HomeTabScreen(
     vm: AppViewModel,
 ) {
     val bundle = ui.content ?: return
+    val profLabel = if (ProfessionId.fromCode(ui.progress.profession) == ProfessionId.QA) "QA" else "UX"
+    val trackCount = bundle.tracks.size
+    val axisCount = bundle.diagnosticAxes.size.takeIf { it > 0 } ?: 6
     val unlockedAwards = ui.awards.count { it.unlocked }
     val nextLesson = bundle.lessons.firstOrNull { !ui.progress.readLessons.contains(it.id) }
     val trackById = bundle.tracks.associateBy { it.id }
@@ -468,11 +472,11 @@ fun HomeTabScreen(
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = ui.tr("Экзамен по теории UX", "UX Theory Exam"),
+                            text = ui.tr("Экзамен по теории $profLabel", "$profLabel Theory Exam"),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
-                            text = ui.tr("50 вопросов по всем 25 темам, около 15 мин", "50 questions across all 25 topics, ~15 min"),
+                            text = ui.tr("50 вопросов по всем $trackCount темам, около 15 мин", "50 questions across all $trackCount topics, ~15 min"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -500,13 +504,13 @@ fun HomeTabScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
-                    text = ui.tr("Экзамен по теории UX", "UX Theory Exam"),
+                    text = ui.tr("Экзамен по теории $profLabel", "$profLabel Theory Exam"),
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(
                     text = ui.tr(
-                        "Тебя ждут 50 вопросов, по 2 из каждой из 25 тем. Результат покажет уровень именно теоретической базы (не грейд в резюме) и обновит твой 6-осевой радар навыков.",
-                        "You will face 50 questions, 2 from each of all 25 topics. Your score reflects theoretical knowledge (not a job title) and updates your 6-axis skill radar.",
+                        "Тебя ждут 50 вопросов по всем $trackCount темам. Результат покажет уровень именно теоретической базы (не грейд в резюме) и обновит твой $axisCount-осевой радар навыков.",
+                        "You will face 50 questions across all $trackCount topics. Your score reflects theoretical knowledge (not a job title) and updates your $axisCount-axis skill radar.",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

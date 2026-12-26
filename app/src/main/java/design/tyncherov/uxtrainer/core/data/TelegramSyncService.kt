@@ -31,6 +31,7 @@ data class RemoteStreak(
 data class RemoteSyncResponse(
     val firstName: String? = null,
     val username: String? = null,
+    val profession: String? = null,
     val streak: RemoteStreak = RemoteStreak(),
     val answers: Map<String, AnswerState> = emptyMap(),
     val readLessons: List<String> = emptyList(),
@@ -45,11 +46,12 @@ private data class SyncRequestBody(
     val streakCurrent: Int,
     val streakBest: Int,
     val lastActiveDate: String?,
+    val profession: String,
 )
 
 object TelegramSyncService {
-    const val BASE_URL = "https://ux-quiz.tyncherovmail.workers.dev"
-    const val BOT_LINK_URL = "https://t.me/uxuitrainer_bot?start=ios_link"
+    const val BASE_URL = "https://molti.tyncherov.workers.dev"
+    const val BOT_LINK_URL = "https://t.me/moltiapp_bot?start=ios_link"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -82,6 +84,7 @@ object TelegramSyncService {
             streakCurrent = progress.streak.current,
             streakBest = progress.streak.best,
             lastActiveDate = progress.streak.lastActiveDate,
+            profession = progress.profession,
         )
         val conn = (URL("$BASE_URL/api/ios/sync").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -99,6 +102,21 @@ object TelegramSyncService {
         if (status == 401) error("Session expired")
         if (status !in 200..299) error("Sync error ($status)")
         json.decodeFromString<RemoteSyncResponse>(text)
+    }
+
+    suspend fun updateProfession(profession: String, token: String) = withContext(Dispatchers.IO) {
+        runCatching {
+            val conn = (URL("$BASE_URL/api/profession").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Authorization", "Bearer $token")
+                connectTimeout = 8_000
+                readTimeout = 8_000
+                doOutput = true
+            }
+            conn.outputStream.use { it.write("""{"profession":"$profession","completeOnboarding":true}""".toByteArray()) }
+            conn.responseCode
+        }
     }
 
     suspend fun logout(token: String) = withContext(Dispatchers.IO) {

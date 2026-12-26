@@ -32,7 +32,7 @@ sealed interface QuizMode {
         Review -> if (lang == "en") "Mistake Review" else "Повторение ошибок"
         is TrackPractice -> track.title
         is LessonPractice -> lesson.title
-        Exam -> if (lang == "en") "UX Theory Exam" else "Экзамен по теории UX"
+        Exam -> if (lang == "en") "Theory Exam" else "Экзамен по теории"
     }
 }
 
@@ -53,6 +53,7 @@ sealed interface OverlayScreen {
 
 data class AppUiState(
     val isLoading: Boolean = true,
+    val fullContent: ContentBundle? = null,
     val content: ContentBundle? = null,
     val illustrations: Map<String, IllustrationAsset> = emptyMap(),
     val progress: UserProgress = UserProgress(),
@@ -73,7 +74,7 @@ data class AppUiState(
             val trimmed = progress.displayName.trim()
             if (trimmed.isNotEmpty()) return trimmed
             progress.telegramFirstName?.takeIf { it.isNotBlank() }?.let { return it }
-            return tr("Дизайнер", "Designer")
+            return tr("Гость", "Guest")
         }
 
     val totalAttempts: Int get() = progress.answers.values.sumOf { it.attempts }
@@ -111,13 +112,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val normalized = saved.copy(streak = StreakEngine.normalized(saved.streak, DateKey.today()))
             SoundPlayer.isEnabled = normalized.soundsEnabled
             val langCode = normalized.language.resolvedCode()
-            val content = repo.loadContent(langCode)
+            val full = repo.loadContent(langCode)
+            val scoped = full.scopedTo(ProfessionId.fromCode(normalized.profession))
             val illustrations = repo.loadIllustrations(langCode)
             val linked = store.loadToken() != null
 
             _state.value = AppUiState(
                 isLoading = false,
-                content = content,
+                fullContent = full,
+                content = scoped,
                 illustrations = illustrations,
                 progress = normalized,
                 isTelegramLinked = linked,
@@ -283,15 +286,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun completeOnboarding(name: String, avatarPreset: String, customAvatarUri: String?, dailyGoal: Int) {
+    fun completeOnboarding(
+        name: String,
+        avatarPreset: String,
+        customAvatarUri: String?,
+        dailyGoal: Int,
+        profession: ProfessionId = ProfessionId.UX,
+    ) {
         updateProgress { p ->
             p.copy(
                 displayName = name.trim(),
                 avatarPreset = avatarPreset,
                 customAvatarUri = customAvatarUri,
+                profession = profession.code,
                 streak = p.streak.copy(dailyGoal = dailyGoal),
                 hasCompletedOnboarding = true,
             )
+        }
+        _state.update { s ->
+            val scoped = s.fullContent?.scopedTo(profession) ?: s.content
+            s.copy(content = scoped)
+        }
+    }
+
+    fun setProfession(profession: ProfessionId) {
+        if (ProfessionId.fromCode(_state.value.progress.profession) == profession) return
+        updateProgress { it.copy(profession = profession.code) }
+        _state.update { s ->
+            val scoped = s.fullContent?.scopedTo(profession) ?: s.content
+            s.copy(content = scoped)
+        }
+        val token = store.loadToken()
+        if (token != null) {
+            viewModelScope.launch { TelegramSyncService.updateProfession(profession.code, token) }
         }
     }
 
@@ -325,12 +352,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val updated = _state.value.progress.copy(language = language)
             store.save(updated)
             val code = language.resolvedCode()
-            val content = repo.loadContent(code)
+            val full = repo.loadContent(code)
+            val scoped = full.scopedTo(ProfessionId.fromCode(updated.profession))
             val illustrations = repo.loadIllustrations(code)
             _state.update {
                 it.copy(
                     progress = updated,
-                    content = content,
+                    fullContent = full,
+                    content = scoped,
                     illustrations = illustrations,
                 )
             }
@@ -370,7 +399,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (!silent) _state.update { it.copy(isSyncing = true, syncError = null) }
             try {
+                val prevProfession = _state.value.progress.profession
                 val remote = TelegramSyncService.sync(_state.value.progress, token)
+                val nextProfession = if (remote.profession == "ux" || remote.profession == "qa") remote.profession else prevProfession
                 updateProgress { p ->
                     val mergedAnswers = p.answers.toMutableMap()
                     for ((qid, r) in remote.answers) {
@@ -415,8 +446,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         ),
                         telegramFirstName = remote.firstName,
                         telegramUsername = remote.username,
+                        profession = nextProfession,
                         lastSyncedAtMs = System.currentTimeMillis(),
                     )
+                }
+                if (nextProfession != prevProfession) {
+                    val profId = ProfessionId.fromCode(nextProfession)
+                    _state.update { s -> s.copy(content = s.fullContent?.scopedTo(profId) ?: s.content) }
                 }
                 if (!silent) _state.update { it.copy(isSyncing = false, syncError = null) }
             } catch (e: Exception) {

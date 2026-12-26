@@ -69,6 +69,7 @@ data class UserProgress(
     val appearance: AppAppearance = AppAppearance.SYSTEM,
     val dynamicColor: Boolean = false,
     val language: AppLanguage = AppLanguage.SYSTEM,
+    val profession: String = "ux",
     val soundsEnabled: Boolean = true,
     val displayName: String = "",
     val avatarPreset: String = "kegl-mint",
@@ -98,10 +99,10 @@ enum class QuizGrade(val minPct: Int) {
     }
 
     fun subtitle(lang: String): String = when (this) {
-        EXCELLENT -> if (lang == "en") "Clean pass! Kegle is thrilled." else "Чистое прохождение! Кегль в восторге."
+        EXCELLENT -> if (lang == "en") "Clean pass! Molti is glowing with pride." else "Чистое прохождение! Мольти светится от радости."
         GOOD -> if (lang == "en") "Solid foundation. A couple of details to polish." else "Уверенный результат. Осталось отполировать пару деталей."
         FAIR -> if (lang == "en") "Core ideas are there. Mistakes are queued for review." else "Основа есть, ошибки уже в очереди повторения."
-        POOR -> if (lang == "en") "Kegle's bowl is empty. Let's review the lessons and try again." else "Миска Кегля пуста. Загляни в уроки и попробуй ещё раз."
+        POOR -> if (lang == "en") "Tricky set! Let's review the lessons and take a rematch." else "Непростой сет! Загляни в уроки и возьмём реванш."
     }
 
     val isPositive: Boolean get() = this == EXCELLENT || this == GOOD

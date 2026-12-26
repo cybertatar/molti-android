@@ -79,9 +79,9 @@ fun KeglPixelSprite(
     if (bitmap != null) {
         Image(
             bitmap = bitmap,
-            contentDescription = "Kegle",
+            contentDescription = "Molti",
             contentScale = ContentScale.Crop,
-            filterQuality = FilterQuality.None,
+            filterQuality = FilterQuality.High,
             modifier = modifier
                 .size(size)
                 .clip(RoundedCornerShape(size * 0.24f)),
@@ -132,77 +132,5 @@ fun KeglAvatarBadge(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-    }
-}
-
-/**
- * Animated Kegle result scene:
- * - Positive (>=70%): Original Kegle joyfully bouncing with a bouncing yarn ball & sparkles.
- * - Negative (<70%): Original Kegle sitting beside an empty food bowl.
- */
-@Composable
-fun KeglResultScene(
-    positive: Boolean,
-    lang: String,
-    modifier: Modifier = Modifier,
-) {
-    val transition = rememberInfiniteTransition(label = "kegl-scene")
-    val bounce by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (positive) 560 else 1100, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "bounce",
-    )
-
-    val primary = MaterialTheme.colorScheme.primary
-    val bowlColor = MaterialTheme.colorScheme.outline
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(144.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val cx = size.width / 2f
-            val baseY = size.height * 0.84f
-
-            if (positive) {
-                val yarnX = cx + 68.dp.toPx()
-                val yarnY = baseY - 12.dp.toPx() - (bounce * 20.dp.toPx())
-                drawCircle(color = BrandColors.Flame, radius = 12.dp.toPx(), center = Offset(yarnX, yarnY))
-                drawCircle(color = Color.White.copy(alpha = 0.45f), radius = 4.dp.toPx(), center = Offset(yarnX - 3.dp.toPx(), yarnY - 3.dp.toPx()))
-
-                val starAlpha = 0.45f + bounce * 0.55f
-                drawCircle(color = primary.copy(alpha = starAlpha), radius = 4.dp.toPx(), center = Offset(cx - 72.dp.toPx(), 26.dp.toPx()))
-                drawCircle(color = BrandColors.Success.copy(alpha = starAlpha), radius = 3.5.dp.toPx(), center = Offset(cx + 62.dp.toPx(), 20.dp.toPx()))
-                drawCircle(color = BrandColors.Flame.copy(alpha = starAlpha), radius = 3.dp.toPx(), center = Offset(cx - 56.dp.toPx(), 54.dp.toPx()))
-            } else {
-                val bowlLeft = cx + 48.dp.toPx()
-                val bowlTop = baseY - 16.dp.toPx()
-                drawRoundRect(
-                    color = bowlColor,
-                    topLeft = Offset(bowlLeft, bowlTop),
-                    size = Size(38.dp.toPx(), 16.dp.toPx()),
-                    cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-                )
-                drawRoundRect(
-                    color = Color(0xFF1F2430),
-                    topLeft = Offset(bowlLeft + 4.dp.toPx(), bowlTop + 3.dp.toPx()),
-                    size = Size(30.dp.toPx(), 6.dp.toPx()),
-                    cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
-                )
-            }
-        }
-
-        val yOffset = if (positive) (-bounce * 12).dp else 2.dp
-        KeglPixelSprite(
-            mood = if (positive) KeglMood.CELEBRATE else KeglMood.SAD,
-            size = 96.dp,
-            modifier = Modifier.offset(y = yOffset),
-        )
     }
 }

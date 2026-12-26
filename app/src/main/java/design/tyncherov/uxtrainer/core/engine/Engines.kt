@@ -231,7 +231,7 @@ object AchievementEngine {
             Award("track-5", if (isEn) "Broad Horizons" else "Широкий кругозор", if (isEn) "Complete 5 full topics" else "Закрой полностью 5 тем", AwardShape.CIRCLE, 0xFFC084FC, min(completedTracks, 5), 5),
             Award("lessons-25", if (isEn) "Bookworm" else "Книжный червь", if (isEn) "Read 25 handbook lessons" else "Прочитай 25 уроков учебника", AwardShape.CIRCLE, 0xFF38BDF8, min(readCount, 25), 25),
             Award("correct-100", if (isEn) "Century Club" else "Сотня верных", if (isEn) "Give 100 correct answers" else "Дай 100 правильных ответов", AwardShape.HEXAGON, 0xFFE29E63, min(totalCorrect, 100), 100),
-            Award("exam-1", if (isEn) "Exam Passed" else "Экзамен сдан", if (isEn) "Complete the 50-question UX Exam" else "Пройди экзамен на 50 вопросов", AwardShape.SHIELD, 0xFFA78BFA, min(progress.completedExamCount, 1), 1),
+            Award("exam-1", if (isEn) "Exam Passed" else "Экзамен сдан", if (isEn) "Complete the 50-question Theory Exam" else "Пройди экзамен на 50 вопросов", AwardShape.SHIELD, 0xFFA78BFA, min(progress.completedExamCount, 1), 1),
         )
 
         return list.sortedWith(
@@ -354,6 +354,10 @@ object SearchEngine {
                     "term" -> {
                         b.term?.let { headingsSb.append(' ').append(it) }
                         b.text?.let { bodySb.append(' ').append(it) }
+                    }
+                    "think" -> {
+                        b.question?.let { bodySb.append(' ').append(it) }
+                        b.answer?.let { bodySb.append(' ').append(it) }
                     }
                     "list" -> b.items?.forEach { bodySb.append(' ').append(it) }
                     "image", "compare" -> b.caption?.let { bodySb.append(' ').append(it) }

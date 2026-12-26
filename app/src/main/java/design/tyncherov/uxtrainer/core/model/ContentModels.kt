@@ -7,21 +7,82 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
 @Serializable
+enum class ProfessionId(val code: String) {
+    UX("ux"),
+    QA("qa");
+
+    companion object {
+        fun fromCode(code: String?): ProfessionId =
+            if (code == "qa") QA else UX
+    }
+}
+
+@Serializable
+data class ProfessionCatalogItem(
+    val id: String,
+    val titleRu: String,
+    val titleEn: String,
+    val subtitleRu: String,
+    val subtitleEn: String,
+    val emoji: String,
+    val available: Boolean,
+) {
+    fun title(lang: String): String = if (lang == "en") titleEn else titleRu
+    fun subtitle(lang: String): String = if (lang == "en") subtitleEn else subtitleRu
+
+    companion object {
+        val FALLBACK: List<ProfessionCatalogItem> = listOf(
+            ProfessionCatalogItem("ux", "UX/UI-дизайнер", "UX/UI Designer", "25 тем · 174 урока", "25 topics · 174 lessons", "🎨", true),
+            ProfessionCatalogItem("qa", "QA-инженер", "QA Engineer", "12 тем · 52 урока", "12 topics · 52 lessons", "🧪", true),
+            ProfessionCatalogItem("frontend", "Frontend", "Frontend", "HTML, CSS, React", "HTML, CSS, React", "💻", false),
+            ProfessionCatalogItem("backend", "Backend", "Backend", "API, БД, архитектура", "API, DB, architecture", "⚙️", false),
+            ProfessionCatalogItem("mobile", "Mobile-разраб.", "Mobile Dev", "iOS и Android", "iOS & Android", "📱", false),
+            ProfessionCatalogItem("analyst", "Аналитик данных", "Data Analyst", "SQL, метрики, A/B", "SQL, metrics, A/B", "📊", false),
+            ProfessionCatalogItem("pm", "Продакт-менеджер", "Product Manager", "Discovery и рост", "Discovery & growth", "🧭", false),
+            ProfessionCatalogItem("devops", "DevOps", "DevOps", "CI/CD, Docker, K8s", "CI/CD, Docker, K8s", "🚀", false),
+        )
+    }
+}
+
+@Serializable
 data class ContentBundle(
     val version: Int = 1,
     val exportedAt: String = "",
+    val professions: List<ProfessionCatalogItem> = emptyList(),
     val sections: List<Section> = emptyList(),
     val tracks: List<Track> = emptyList(),
     val roadmapStages: List<RoadmapStage> = emptyList(),
+    val roadmapStagesByProfession: Map<String, List<RoadmapStage>> = emptyMap(),
     val diagnosticAxes: List<DiagnosticAxisDef> = emptyList(),
+    val diagnosticAxesByProfession: Map<String, List<DiagnosticAxisDef>> = emptyMap(),
     val diagnosticBuckets: List<DiagnosticBucket> = emptyList(),
+    val diagnosticBucketsByProfession: Map<String, List<DiagnosticBucket>> = emptyMap(),
     val lessons: List<Lesson> = emptyList(),
     val questions: List<Question> = emptyList(),
-)
+) {
+    fun scopedTo(profession: ProfessionId): ContentBundle {
+        val key = profession.code
+        val scopedTracks = tracks.filter { it.profession == key }
+        val trackIds = scopedTracks.map { it.id }.toSet()
+        val scopedSections = sections.filter { it.profession == key }
+        val scopedLessons = lessons.filter { it.track in trackIds }
+        val scopedQuestions = questions.filter { it.track in trackIds }
+        return copy(
+            sections = scopedSections,
+            tracks = scopedTracks,
+            roadmapStages = roadmapStagesByProfession[key] ?: roadmapStages,
+            diagnosticAxes = diagnosticAxesByProfession[key] ?: diagnosticAxes,
+            diagnosticBuckets = diagnosticBucketsByProfession[key] ?: diagnosticBuckets,
+            lessons = scopedLessons,
+            questions = scopedQuestions,
+        )
+    }
+}
 
 @Serializable
 data class Section(
     val id: String,
+    val profession: String = "ux",
     val title: String,
     val tracks: List<String>,
 )
@@ -29,6 +90,7 @@ data class Section(
 @Serializable
 data class Track(
     val id: String,
+    val profession: String = "ux",
     val title: String,
     val description: String,
     val art: String,
@@ -82,6 +144,8 @@ data class LessonBlock(
     val type: String = "p",
     val text: String? = null,
     val term: String? = null,
+    val question: String? = null,
+    val answer: String? = null,
     val items: List<String>? = null,
     val image: String? = null,
     val bad: String? = null,

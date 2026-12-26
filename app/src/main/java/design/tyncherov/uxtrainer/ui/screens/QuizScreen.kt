@@ -35,7 +35,8 @@ import design.tyncherov.uxtrainer.core.engine.DiagnosticEngine
 import design.tyncherov.uxtrainer.core.model.IllustrationAsset
 import design.tyncherov.uxtrainer.core.model.Question
 import design.tyncherov.uxtrainer.core.model.QuizGrade
-import design.tyncherov.uxtrainer.ui.components.KeglResultScene
+import design.tyncherov.uxtrainer.ui.components.MoltiMascot
+import design.tyncherov.uxtrainer.ui.components.MoltiMood
 import design.tyncherov.uxtrainer.ui.components.ShareCardGenerator
 import design.tyncherov.uxtrainer.ui.components.WireframeSvgView
 import design.tyncherov.uxtrainer.ui.state.AppUiState
@@ -148,7 +149,46 @@ fun QuizScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            KeglResultScene(positive = grade.isPositive, lang = ui.lang)
+                            val mood = when (grade) {
+                                QuizGrade.EXCELLENT -> MoltiMood.CELEBRATE
+                                QuizGrade.GOOD -> MoltiMood.HAPPY
+                                QuizGrade.FAIR -> MoltiMood.THINKING
+                                QuizGrade.POOR -> MoltiMood.SAD
+                            }
+                            val phrase = when {
+                                pct == 100 -> ui.tr("10 из 10!", "10/10!")
+                                grade == QuizGrade.EXCELLENT -> ui.tr("огонь!", "nailed it!")
+                                grade == QuizGrade.GOOD -> ui.tr("класс!", "nice!")
+                                grade == QuizGrade.FAIR -> ui.tr("почти!", "almost!")
+                                else -> ui.tr("реванш?", "rematch?")
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(156.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(148.dp)
+                                        .clip(CircleShape)
+                                        .background(statusColor.copy(alpha = 0.14f)),
+                                )
+                                MoltiMascot(mood = mood, size = 122.dp, interactive = true)
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(x = 60.dp, y = 12.dp),
+                                ) {
+                                    Text(
+                                        text = phrase,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
                             Surface(
                                 shape = CircleShape,
                                 color = statusColor.copy(alpha = 0.16f),

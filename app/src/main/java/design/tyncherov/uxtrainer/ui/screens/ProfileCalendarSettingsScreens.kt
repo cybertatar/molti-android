@@ -34,6 +34,8 @@ import design.tyncherov.uxtrainer.core.data.TelegramSyncService
 import design.tyncherov.uxtrainer.core.engine.Award
 import design.tyncherov.uxtrainer.core.model.AppAppearance
 import design.tyncherov.uxtrainer.core.model.AppLanguage
+import design.tyncherov.uxtrainer.core.model.ProfessionCatalogItem
+import design.tyncherov.uxtrainer.core.model.ProfessionId
 import design.tyncherov.uxtrainer.ui.components.*
 import design.tyncherov.uxtrainer.ui.state.AppUiState
 import design.tyncherov.uxtrainer.ui.state.AppViewModel
@@ -54,6 +56,7 @@ fun ProfileScreen(
     var selectedAward by remember { mutableStateOf<Award?>(null) }
     var showAllAwards by remember { mutableStateOf(false) }
     var editingName by remember { mutableStateOf(false) }
+    var showProfessionPicker by remember { mutableStateOf(false) }
     var nameDraft by remember(ui.progress.displayName) { mutableStateOf(ui.progress.displayName) }
     val context = LocalContext.current
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -192,6 +195,71 @@ fun ProfileScreen(
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            // Learning track switcher
+            item {
+                val items = ui.fullContent?.professions?.takeIf { it.isNotEmpty() } ?: ProfessionCatalogItem.FALLBACK
+                val activeProf = ProfessionId.fromCode(ui.progress.profession)
+                val activeItem = items.firstOrNull { it.id == activeProf.code } ?: items.first()
+
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showProfessionPicker = !showProfessionPicker },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(activeItem.emoji, style = MaterialTheme.typography.titleMedium)
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = ui.tr("Направление", "Learning track"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = activeItem.title(ui.lang),
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                            Text(
+                                text = if (showProfessionPicker) ui.tr("Скрыть", "Hide") else ui.tr("Сменить", "Switch"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+
+                        if (showProfessionPicker) {
+                            ProfessionGrid(
+                                items = items,
+                                selected = activeProf,
+                                lang = ui.lang,
+                                compact = true,
+                                onSelect = { prof ->
+                                    vm.setProfession(prof)
+                                    showProfessionPicker = false
+                                },
+                            )
                         }
                     }
                 }
@@ -640,7 +708,7 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(ui.tr("Получить код в @uxuitrainer_bot", "Get code in @uxuitrainer_bot"))
+                                Text(ui.tr("Получить код в @moltiapp_bot", "Get code in @moltiapp_bot"))
                             }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),

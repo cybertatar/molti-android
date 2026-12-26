@@ -11,7 +11,7 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "design.tyncherov.uxtrainer"
+        applicationId = "design.tyncherov.molti"
         minSdk = 26
         targetSdk = 36
         versionCode = 5

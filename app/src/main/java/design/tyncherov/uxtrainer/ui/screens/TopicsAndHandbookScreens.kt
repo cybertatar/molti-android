@@ -35,8 +35,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import design.tyncherov.uxtrainer.core.engine.SearchEngine
 import design.tyncherov.uxtrainer.core.model.Lesson
-import design.tyncherov.uxtrainer.ui.components.KeglMood
-import design.tyncherov.uxtrainer.ui.components.KeglPixelSprite
+import design.tyncherov.uxtrainer.core.model.ProfessionId
+import design.tyncherov.uxtrainer.ui.components.MoltiMascot
+import design.tyncherov.uxtrainer.ui.components.MoltiMood
 import design.tyncherov.uxtrainer.ui.components.WireframeSvgView
 import design.tyncherov.uxtrainer.ui.state.AppUiState
 import design.tyncherov.uxtrainer.ui.state.AppViewModel
@@ -325,8 +326,13 @@ fun SearchTabScreen(
     val bundle = ui.content ?: return
     val trackById = bundle.tracks.associateBy { it.id }
     val results = remember(ui.searchQuery, bundle) { SearchEngine.searchLessons(ui.searchQuery, bundle) }
-    val chips = if (ui.isEn) listOf("Fitts", "contrast", "auto layout", "WCAG", "modal", "tokens")
-    else listOf("Фиттс", "контраст", "автолейаут", "WCAG", "модал", "токены")
+    val chips = if (ProfessionId.fromCode(ui.progress.profession) == ProfessionId.QA) {
+        if (ui.isEn) listOf("ISTQB", "Bug report", "HTTP", "SQL", "DevTools", "Git", "OWASP", "Playwright")
+        else listOf("ISTQB", "Баг-репорт", "HTTP", "SQL", "DevTools", "Git", "OWASP", "Playwright")
+    } else {
+        if (ui.isEn) listOf("Fitts", "contrast", "auto layout", "WCAG", "modal", "tokens")
+        else listOf("Фиттс", "контраст", "автолейаут", "WCAG", "модал", "токены")
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -375,9 +381,9 @@ fun SearchTabScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    KeglPixelSprite(mood = KeglMood.HAPPY, size = 84.dp)
+                    MoltiMascot(mood = MoltiMood.THINKING, size = 96.dp)
                     Text(
-                        text = ui.tr("Кегль найдёт любой из ${bundle.lessons.size} уроков", "Kegle can search all ${bundle.lessons.size} lessons"),
+                        text = ui.tr("Мольти найдёт любой из ${bundle.lessons.size} уроков", "Molti can search all ${bundle.lessons.size} lessons"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -686,6 +692,14 @@ fun LessonDetailScreen(
                         }
                     }
 
+                    "think" -> {
+                        ThinkLessonCard(
+                            question = block.question.orEmpty(),
+                            answer = block.answer.orEmpty(),
+                            ui = ui,
+                        )
+                    }
+
                     "life" -> {
                         Surface(
                             shape = MaterialTheme.shapes.large,
@@ -907,6 +921,65 @@ fun LessonDetailScreen(
             }
 
             item { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun ThinkLessonCard(
+    question: String,
+    answer: String,
+    ui: AppUiState,
+) {
+    var revealed by remember { mutableStateOf(false) }
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.Psychology,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = ui.tr("На подумать", "Pause & think"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(
+                text = parseBoldMarkdown(question),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            FilledTonalButton(
+                onClick = { revealed = !revealed },
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = if (revealed) ui.tr("Скрыть ответ", "Hide answer")
+                    else ui.tr("Показать ответ", "Show answer"),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            if (revealed) {
+                Text(
+                    text = parseBoldMarkdown(answer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
